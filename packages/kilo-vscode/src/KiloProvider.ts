@@ -24,6 +24,7 @@ import * as MigrationService from "./legacy-migration/migration-service"
 import {
   sessionToWebview,
   indexProvidersById,
+  getProviderSelection,
   filterVisibleAgents,
   buildSettingPath,
   mapSSEEventToWebviewMessage,
@@ -1010,17 +1011,32 @@ export class KiloProvider implements vscode.WebviewViewProvider, TelemetryProper
       const { data: response } = await this.client.provider.list({ directory: workspaceDir }, { throwOnError: true })
 
       const normalized = indexProvidersById(response.all)
-
       const config = vscode.workspace.getConfiguration("kilo-code.new.model")
-      const providerID = config.get<string>("providerID", "kilo")
-      const modelID = config.get<string>("modelID", "kilo-auto/frontier")
+      const providerID = config.inspect<string>("providerID")
+      const modelID = config.inspect<string>("modelID")
+      const override = {
+        providerID:
+          providerID?.workspaceFolderValue ??
+          providerID?.workspaceValue ??
+          providerID?.globalValue ??
+          providerID?.globalLanguageValue,
+        modelID:
+          modelID?.workspaceFolderValue ??
+          modelID?.workspaceValue ??
+          modelID?.globalValue ??
+          modelID?.globalLanguageValue,
+      }
+      const selection = getProviderSelection(normalized, response.default, {
+        providerID: override.providerID,
+        modelID: override.modelID,
+      })
 
       const message = {
         type: "providersLoaded",
         providers: normalized,
         connected: response.connected,
         defaults: response.default,
-        defaultSelection: { providerID, modelID },
+        defaultSelection: selection,
       }
       this.cachedProvidersMessage = message
       this.postMessage(message)

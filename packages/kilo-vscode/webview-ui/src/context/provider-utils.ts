@@ -1,3 +1,4 @@
+import { getProviderFallback as getProviderFallbackBase } from "../../../src/kilo-provider-utils"
 import type { Provider, ProviderModel, ModelSelection } from "../types/messages"
 
 export type EnrichedModel = ProviderModel & { providerID: string; providerName: string }
@@ -27,4 +28,11 @@ export function flattenModels(providers: Record<string, Provider>): EnrichedMode
 export function findModel(models: EnrichedModel[], selection: ModelSelection | null): EnrichedModel | undefined {
   if (!selection) return undefined
   return models.find((m) => m.providerID === selection.providerID && m.id === selection.modelID)
+}
+
+export function getProviderFallback(
+  providers: Record<string, Provider>,
+  defaults: Record<string, string>,
+): ModelSelection {
+  return getProviderFallbackBase(providers as never, defaults)
 }
