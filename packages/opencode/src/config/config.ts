@@ -1018,6 +1018,7 @@ export namespace Config {
       tips_toggle: z.string().optional().default("<leader>h").describe("Toggle tips on home screen"),
       news_toggle: z.string().optional().default("none").describe("Toggle news on home screen"), // kilocode_change
       display_thinking: z.string().optional().default("none").describe("Toggle thinking blocks visibility"),
+      auto_toggle: z.string().optional().default("ctrl+shift+a").describe("Toggle auto-approve permissions"), // kilocode_change
     })
     .strict()
     .meta({
